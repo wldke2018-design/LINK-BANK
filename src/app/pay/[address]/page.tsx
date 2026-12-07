@@ -1,15 +1,10 @@
-import { prisma } from "@/lib/prisma";
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Copy, ArrowRight } from "lucide-react";
 import { useState } from "react";
-
-export async function generateMetadata({ params }: { params: { address: string } }) {
-  const user = await prisma.user.findUnique({ where: { linkbank_address: params.address } });
-  if (!user) return { title: "Payment Link \u2014 LinkBank" };
-  return { title: `Pay ${user.full_name} \u2014 LinkBank` };
-}
 
 export default function PayPage({ params }: { params: { address: string } }) {
   const [user, setUser] = useState<any>(null);
