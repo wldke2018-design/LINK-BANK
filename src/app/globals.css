@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  /* Obsidian Vault (dark hero canvas) */
+  --obsidian: #080B12;
+  --obsidian-800: #0F172A;
+  /* Alabaster Silk (workspace surface) */
+  --alabaster: #F7F8FA;
+  /* Signature accents */
+  --emerald: #00D084;
+  --emerald-glow: rgba(0, 208, 132, 0.35);
+  --gold: #E5B869;
+  /* Text */
+  --ink: #0F172A;
+  --steel: #475569;
+  --subtle: #94A3B8;
+  --border: #E2E8F0;
+  /* Semantic */
+  --cleared: #10B981;
+  --transit: #F59E0B;
+  --alert: #EF4444;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow: 0 10px 30px -10px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.06);
+  --shadow-xl: 0 20px 40px -15px rgb(0 0 0 / 0.12);
+  --transition: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  @apply bg-alabaster text-ink antialiased;
+  font-family: var(--font-body), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-mono, .text-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brand utilities */
+.bg-obsidian { background-color: var(--obsidian); }
+.bg-obsidian-800 { background-color: var(--obsidian-800); }
+.bg-alabaster { background-color: var(--alabaster); }
+.text-obsidian { color: var(--obsidian); }
+.text-emerald { color: var(--emerald); }
+.text-gold { color: var(--gold); }
+.border-emerald { border-color: var(--emerald); }
+.border-gold { border-color: var(--gold); }
+.shadow-vault { box-shadow: var(--shadow-xl); }
+
+/* Emerald pulse for live mode */
+.pulse-emerald {
+  animation: pulse-emerald 2s infinite;
+}
+
+/* Marquee ticker */
+.marquee {
+  display: flex;
+  gap: 2rem;
+  white-space: nowrap;
+}
+.marquee-inner {
+  display: inline-flex;
+  gap: 2rem;
+  animation: marquee 30s linear infinite;
+}
+
+/* Copy ripple */
+.ripple-btn:active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  animation: ripple 0.6s ease-out;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Financial number animation */
+.count-up {
+  transition: text-shadow 0.3s ease;
+}
+
+/* Sidebar toggle */
+.sidebar-collapsed {
+  width: 72px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Utilities */
+.text-balance { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.linkbank-address { letter-spacing: 0.02em; }
+
+/* QR / metal card sheen */
+.metal-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%; width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  transform: skewX(-25deg);
+  animation: sheen 4s infinite;
+  pointer-events: none;
+}
+@keyframes sheen {
+  100% { left: 140%; }
+}
