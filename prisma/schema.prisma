@@ -23,7 +23,7 @@ model User {
   country_code   String   @default("US")
   linkbank_address String @unique
   kyc_tier       String   @default("TIER_1")
-  mode           String   @default("sandbox") // "sandbox" | "live"
+  mode           String   @default("live") // "sandbox" | "live"
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
 

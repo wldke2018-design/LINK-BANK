@@ -116,7 +116,7 @@ export default function RegisterPage() {
           <div className="mt-6 border-t border-border pt-6">
             <ShieldCheck size={14} className="mr-1.5 text-emerald" />
             <span className="text-[11px] text-steel">
-              Your account is pre-loaded with a $500.00 sandbox balance and 12 currency wallets.
+              Your account includes 12 multi-currency wallets ready to receive global payouts.
             </span>
           </div>
           <p className="mt-6 text-center text-xs text-steel">

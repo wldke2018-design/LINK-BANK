@@ -174,9 +174,6 @@ export default function DashboardPage() {
             <section className="mb-8">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-display text-xl font-bold text-ink">Your Receiving Credentials</h2>
-                <Button size="sm" variant="emerald" onClick={() => router.push("/demo-freelance-site")}>
-                  Test on Demo Work Site
-                </Button>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <Card className="p-5">
@@ -250,18 +247,7 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {[{
-                      ref: "LBX_001", type: "EXTERNAL_PAYOUT", source: "RemoteWork Global",
-                      amount: "+1,250.00", currency: "USD", status: "COMPLETED", date: "Today, 10:42 AM",
-                    },
-                    {
-                      ref: "LBX_002", type: "DEPOSIT", source: "Visa Direct",
-                      amount: "+500.00", currency: "USD", status: "COMPLETED", date: "Yesterday",
-                    },
-                    {
-                      ref: "LBX_003", type: "FX_CONVERSION", source: "USD \u2192 KES",
-                      amount: "+77,000.00", currency: "KES", status: "COMPLETED", date: "2 days ago",
-                    }].map((tx: any, i: number) => (
+                    {([]).map((tx: any, i: number) => (
                       <tr key={i} onClick={() => openReceipt(tx)} className="cursor-pointer hover:bg-obsidian/2 transition-colors group">
                         <td className="pb-4 pr-4 font-mono text-xs text-ink">{tx.ref}</td>
                         <td className="pb-4 pr-4"><Badge variant="emerald" className="text-[10px]">{tx.type}</Badge></td>
