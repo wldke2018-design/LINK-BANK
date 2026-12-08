@@ -37,6 +37,20 @@ export default function DashboardPage() {
   const [copied, setCopied] = useState<string | null>(null);
   const [qrcode, setQrcode] = useState(false);
 
+  const postAction = useCallback(async (path: string, body: any) => {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.error || "Action failed");
+      return null;
+    }
+    return data;
+  }, []);
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-alabaster">
@@ -78,20 +92,6 @@ export default function DashboardPage() {
   };
 
   const openReceipt = (tx: any) => setReceipt(tx);
-
-  const postAction = useCallback(async (path: string, body: any) => {
-    const res = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      alert(data.error || "Action failed");
-      return null;
-    }
-    return data;
-  }, []);
 
   return (
     <div className="flex h-screen bg-alabaster">
