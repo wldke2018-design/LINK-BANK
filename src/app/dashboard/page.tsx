@@ -32,10 +32,33 @@ export default function DashboardPage() {
   const router = useRouter();
   const { user, balances, loading, refetch } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
-  const [modal, setModal] = useState<"deposit" | "withdraw" | "convert" | "send" | null>(null);
+  const [modal, setModal] = useState<"deposit" | "withdraw" | "convert" | "send" | "kyc" | null>(null);
   const [receipt, setReceipt] = useState<any | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [qrcode, setQrcode] = useState(false);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [cryptoAddresses, setCryptoAddresses] = useState<any[]>([]);
+
+  const loadExtras = useCallback(async () => {
+    try {
+      const [txRes, addrRes] = await Promise.all([
+        fetch("/api/v1/transactions"),
+        fetch("/api/v1/admin/crypto-addresses"),
+      ]);
+      if (txRes.ok) {
+        const txJson = await txRes.json();
+        setTransactions(txJson.transactions || []);
+      }
+      if (addrRes.ok) {
+        const addrJson = await addrRes.json();
+        setCryptoAddresses(addrJson.addresses || []);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (user) loadExtras();
+  }, [user, loadExtras]);
 
   const postAction = useCallback(async (path: string, body: any) => {
     const res = await fetch(path, {
@@ -172,6 +195,82 @@ export default function DashboardPage() {
             </div>
 
             <section className="mb-8">
+              <div className="grid gap-4 md:grid-cols-2 mb-6">
+                <Card className="p-5 border-emerald/30 bg-white">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-display font-bold text-ink">Global LinkBank Visa Card</span>
+                    <Badge variant={(user as any).card_status === "ACTIVE" ? "emerald" : "transit"}>
+                      {(user as any).card_status === "ACTIVE"
+                        ? `ACTIVE •••• ${(user as any).card_last4 || "4242"}`
+                        : (user as any).card_status === "REQUESTED"
+                        ? "PENDING $50 DEPOSIT"
+                        : "NOT ACTIVATED"}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-steel mb-3">
+                    {(user as any).card_status === "ACTIVE"
+                      ? "Your Global LinkBank Visa Card is active. Full P2P, FX, and withdrawal rails are unlocked."
+                      : "Request your Global LinkBank Visa Card and deposit $50+ USD to activate global spending, P2P, and withdrawals. 100% of your $50 remains usable."}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {(user as any).card_status === "NONE" && (
+                      <Button
+                        size="sm"
+                        variant="emerald"
+                        onClick={async () => {
+                          const res = await postAction("/api/v1/card", {});
+                          if (res) {
+                            refetch();
+                            setModal("deposit");
+                          }
+                        }}
+                      >
+                        Request Visa Card
+                      </Button>
+                    )}
+                    {(user as any).card_status !== "ACTIVE" && (
+                      <Button size="sm" variant="outline" onClick={() => setModal("deposit")}>
+                        Deposit $50+ USD
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+
+                <Card className="p-5 bg-white">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-display font-bold text-ink">Identity Verification (KYC)</span>
+                    <Badge
+                      variant={
+                        (user as any).kyc_status === "VERIFIED"
+                          ? "emerald"
+                          : (user as any).kyc_status === "REJECTED"
+                          ? "alert"
+                          : "transit"
+                      }
+                    >
+                      {(user as any).kyc_status || "UNVERIFIED"}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-steel mb-3">
+                    {(user as any).kyc_status === "VERIFIED"
+                      ? "Your identity is verified (Tier 2). Withdrawals and higher limits are enabled."
+                      : "Verify your government ID to unlock withdrawals and higher transaction limits."}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {((user as any).kyc_status !== "VERIFIED" && (user as any).kyc_status !== "PENDING") && (
+                      <Button size="sm" variant="emerald" onClick={() => setModal("kyc")}>
+                        Verify Identity (KYC)
+                      </Button>
+                    )}
+                    {(user as any).role === "ADMIN" && (
+                      <Button size="sm" variant="outline" onClick={() => router.push("/admin")}>
+                        Open Admin Console
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              </div>
+
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-display text-xl font-bold text-ink">Your Receiving Credentials</h2>
               </div>
@@ -247,7 +346,25 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {([]).map((tx: any, i: number) => (
+                    {transactions.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-6 text-center text-xs text-steel">
+                          No transactions yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      transactions.map((t: any, i: number) => {
+                        const meta = typeof t.metadata === "string" ? JSON.parse(t.metadata || "{}") : t.metadata || {};
+                        const tx = {
+                          ref: t.reference_code,
+                          type: t.type,
+                          source: meta.source || meta.destination || t.type,
+                          amount: `${t.type === "WITHDRAWAL" ? "-" : "+"}${(t.amount / 100).toFixed(2)}`,
+                          currency: t.currency,
+                          status: t.status,
+                          date: new Date(t.created_at).toLocaleDateString(),
+                        };
+                        return (
                       <tr key={i} onClick={() => openReceipt(tx)} className="cursor-pointer hover:bg-obsidian/2 transition-colors group">
                         <td className="pb-4 pr-4 font-mono text-xs text-ink">{tx.ref}</td>
                         <td className="pb-4 pr-4"><Badge variant="emerald" className="text-[10px]">{tx.type}</Badge></td>
@@ -256,7 +373,9 @@ export default function DashboardPage() {
                         <td className="pb-4 pr-4"><Badge variant="emerald" className="text-[10px]">{tx.status}</Badge></td>
                         <td className="pb-4 pr-4 text-xs text-steel">{tx.date}</td>
                       </tr>
-                    ))}
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -267,7 +386,7 @@ export default function DashboardPage() {
             <div className="fixed inset-0 z-50 bg-obsidian/60 backdrop-blur-sm flex items-center justify-center p-4">
               <Card className="w-full max-w-md shadow-vault ring-1 ring-border">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-display font-bold text-ink">{modal === "deposit" ? "Deposit Funds" : modal === "withdraw" ? "Withdraw Funds" : modal === "convert" ? "Convert FX" : "Send Payment"}</h3>
+                  <h3 className="font-display font-bold text-ink">{modal === "kyc" ? "Identity Verification (KYC)" : modal === "deposit" ? "Deposit Funds" : modal === "withdraw" ? "Withdraw Funds" : modal === "convert" ? "Convert FX" : "Send Payment"}</h3>
                   <button onClick={() => setModal(null)} className="text-steel hover:text-ink">
                     <span className="sr-only">Close</span>
                     <div className="w-5 h-5 rounded-full border border-border flex items-center justify-center hover:bg-obsidian/5">
@@ -275,7 +394,7 @@ export default function DashboardPage() {
                     </div>
                   </button>
                 </div>
-                <RenderModal modal={modal} user={user} onSuccess={() => { setModal(null); refetch(); }} postAction={postAction} />
+                <RenderModal modal={modal} user={user} cryptoAddresses={cryptoAddresses} onSuccess={() => { setModal(null); refetch(); loadExtras(); }} postAction={postAction} />
               </Card>
             </div>
           )}
@@ -313,32 +432,170 @@ export default function DashboardPage() {
   );
 }
 
-function RenderModal({ modal, user, onSuccess, postAction }: any) {
+function RenderModal({ modal, user, cryptoAddresses = [], onSuccess, postAction }: any) {
   const [form, setForm] = useState<any>({});
   const [currency, setCurrency] = useState("USD");
+  const [depositMethod, setDepositMethod] = useState<"crypto" | "fiat">("crypto");
+  const [selectedCrypto, setSelectedCrypto] = useState<string>("");
   const currencies = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "AED", "ZAR", "NGN", "KES", "INR", "BRL"];
 
-  if (modal === "deposit") {
+  if (modal === "kyc") {
     return (
-      <form onSubmit={(e: any) => {
-        e.preventDefault();
-        postAction("/api/v1/deposits", { amount: Number(form.amount), currency, source: form.source || "External Gateway", metadata: { idempotency_key: "dep_" + Date.now() } }).then(() => onSuccess());
-      }} className="space-y-4">
+      <form
+        onSubmit={async (e: any) => {
+          e.preventDefault();
+          const res = await postAction("/api/v1/kyc", {
+            full_legal_name: form.full_legal_name || user.full_name,
+            id_type: form.id_type || "NATIONAL_ID",
+            id_number: form.id_number,
+            country: form.country || user.country_code || "KE",
+            document_url: form.document_url,
+          });
+          if (res) onSuccess();
+        }}
+        className="space-y-4"
+      >
         <div>
-          <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Amount</label>
-          <Input value={form.amount || ""} onChange={(e: any) => setForm({ ...form, amount: e.target.value })} placeholder="0.00" />
+          <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Full Legal Name</label>
+          <Input
+            value={form.full_legal_name ?? user.full_name ?? ""}
+            onChange={(e: any) => setForm({ ...form, full_legal_name: e.target.value })}
+            required
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">ID Type</label>
+            <select
+              value={form.id_type || "NATIONAL_ID"}
+              onChange={(e: any) => setForm({ ...form, id_type: e.target.value })}
+              className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-ink"
+            >
+              <option value="NATIONAL_ID">National ID</option>
+              <option value="PASSPORT">Passport</option>
+              <option value="DRIVERS_LICENSE">Driver&apos;s License</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">ID / Passport Number</label>
+            <Input
+              value={form.id_number || ""}
+              onChange={(e: any) => setForm({ ...form, id_number: e.target.value })}
+              placeholder="e.g. A1234567"
+              required
+            />
+          </div>
         </div>
         <div>
-          <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Currency</label>
-          <select value={currency} onChange={(e: any) => setCurrency(e.target.value)} className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-ink">
-            {currencies.map((c: string) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Country</label>
+          <Input
+            value={form.country ?? user.country_code ?? "KE"}
+            onChange={(e: any) => setForm({ ...form, country: e.target.value })}
+            required
+          />
         </div>
         <div>
-          <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Source / Reference</label>
-          <Input value={form.source || ""} onChange={(e: any) => setForm({ ...form, source: e.target.value })} placeholder="e.g. Upwork payout" />
+          <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Document / Selfie Link (optional)</label>
+          <Input
+            value={form.document_url || ""}
+            onChange={(e: any) => setForm({ ...form, document_url: e.target.value })}
+            placeholder="https://..."
+          />
         </div>
-        <Button type="submit" className="w-full">Confirm Deposit</Button>
+        <Button type="submit" className="w-full">Submit KYC for Review</Button>
+      </form>
+    );
+  }
+
+  if (modal === "deposit") {
+    const activeAddr = cryptoAddresses.find((a: any) => a.id === selectedCrypto) || cryptoAddresses[0];
+    return (
+      <form
+        onSubmit={async (e: any) => {
+          e.preventDefault();
+          const payload =
+            depositMethod === "crypto" && activeAddr
+              ? {
+                  amount: Number(form.amount),
+                  currency: "USD",
+                  crypto_symbol: activeAddr.symbol,
+                  network: activeAddr.network,
+                  tx_hash: form.tx_hash,
+                  source: `Crypto (${activeAddr.symbol} ${activeAddr.network})`,
+                }
+              : {
+                  amount: Number(form.amount),
+                  currency,
+                  source: form.source || "External Gateway",
+                };
+          const res = await postAction("/api/v1/deposits", payload);
+          if (res) onSuccess();
+        }}
+        className="space-y-4"
+      >
+        <div className="flex gap-2">
+          <Button type="button" size="sm" variant={depositMethod === "crypto" ? "emerald" : "outline"} onClick={() => setDepositMethod("crypto")}>
+            Crypto (USDT / WLD / BTC)
+          </Button>
+          <Button type="button" size="sm" variant={depositMethod === "fiat" ? "emerald" : "outline"} onClick={() => setDepositMethod("fiat")}>
+            Fiat / Bank
+          </Button>
+        </div>
+
+        {depositMethod === "crypto" ? (
+          cryptoAddresses.length > 0 ? (
+            <>
+              <div>
+                <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Select Coin & Network</label>
+                <select
+                  value={activeAddr?.id || ""}
+                  onChange={(e: any) => setSelectedCrypto(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-ink"
+                >
+                  {cryptoAddresses.map((a: any) => (
+                    <option key={a.id} value={a.id}>
+                      {a.symbol} ({a.network})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {activeAddr && (
+                <div className="p-3 rounded-xl bg-obsidian/5 border border-border">
+                  <div className="text-[10px] text-steel uppercase mb-1">Send {activeAddr.symbol} ({activeAddr.network}) to:</div>
+                  <div className="font-mono text-xs text-ink break-all">{activeAddr.address}</div>
+                </div>
+              )}
+              <div>
+                <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">USD Equivalent Amount ($50+ to activate Visa Card)</label>
+                <Input value={form.amount || ""} onChange={(e: any) => setForm({ ...form, amount: e.target.value })} placeholder="50.00" required />
+              </div>
+              <div>
+                <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Transaction Hash (TxHash)</label>
+                <Input value={form.tx_hash || ""} onChange={(e: any) => setForm({ ...form, tx_hash: e.target.value })} placeholder="0x... or TRON txid" required />
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-steel">No crypto deposit addresses configured yet. Admin can add them in /admin.</p>
+          )
+        ) : (
+          <>
+            <div>
+              <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Amount</label>
+              <Input value={form.amount || ""} onChange={(e: any) => setForm({ ...form, amount: e.target.value })} placeholder="50.00" required />
+            </div>
+            <div>
+              <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Currency</label>
+              <select value={currency} onChange={(e: any) => setCurrency(e.target.value)} className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-ink">
+                {currencies.map((c: string) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] text-steel uppercase tracking-wider block mb-1">Source / Reference</label>
+              <Input value={form.source || ""} onChange={(e: any) => setForm({ ...form, source: e.target.value })} placeholder="e.g. Bank transfer ref" />
+            </div>
+          </>
+        )}
+        <Button type="submit" className="w-full">Submit Deposit for Approval</Button>
       </form>
     );
   }

@@ -9,7 +9,7 @@ export async function GET() {
     const [u, balances] = await Promise.all([
       prisma.user.findUnique({
         where: { id: user.id },
-        select: { id: true, email: true, full_name: true, linkbank_address: true, country_code: true, kyc_tier: true, mode: true, created_at: true },
+        select: { id: true, email: true, full_name: true, linkbank_address: true, country_code: true, kyc_tier: true, kyc_status: true, card_status: true, card_last4: true, role: true, mode: true, created_at: true },
       }),
       getUserBalances(user.id),
     ]);
