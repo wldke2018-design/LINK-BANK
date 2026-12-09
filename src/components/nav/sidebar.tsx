@@ -17,14 +17,14 @@ import {
 
 const NAV = [
   { href: "/dashboard", label: "Wallet Overview", icon: LayoutDashboard },
-  { href: "/dashboard/receive", label: "Receive / Pay Address", icon: Globe },
-  { href: "/dashboard/send", label: "Send / P2P", icon: Send },
-  { href: "/dashboard/deposit", label: "Deposit", icon: CreditCard },
-  { href: "/dashboard/withdraw", label: "Withdraw", icon: DollarSign },
-  { href: "/dashboard/rates", label: "FX Convert", icon: TrendingUp },
-  { href: "/dashboard/transactions", label: "Ledger & History", icon: FileText },
-  { href: "/dashboard/api", label: "Developer API & Webhooks", icon: Settings },
-  { href: "/dashboard/shield", label: "Security & KYC", icon: ShieldCheck },
+  { href: "/dashboard#receive", label: "Receive / Pay Address", icon: Globe },
+  { href: "/dashboard#send", label: "Send / P2P", icon: Send },
+  { href: "/dashboard#deposit", label: "Deposit", icon: CreditCard },
+  { href: "/dashboard#withdraw", label: "Withdraw", icon: DollarSign },
+  { href: "/dashboard#rates", label: "FX Convert", icon: TrendingUp },
+  { href: "/dashboard#transactions", label: "Ledger & History", icon: FileText },
+  { href: "/dashboard#api", label: "Developer API & Webhooks", icon: Settings },
+  { href: "/dashboard#shield", label: "Security & KYC", icon: ShieldCheck },
 ];
 
 export function Sidebar({ collapsed }: { collapsed: boolean }) {
