@@ -68,7 +68,7 @@ export default function LandingPage() {
       <section className="relative bg-obsidian min-h-[70vh] flex flex-col">
         {/* Animated corridor map (top half of hero) */}
         <div className="relative h-[55vh] w-full overflow-hidden bg-[\#080B12]">
-          <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
             <defs>
               <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#00D084" stopOpacity="0.6" />
@@ -79,8 +79,8 @@ export default function LandingPage() {
             <g className="stroke-[1.5] fill-none opacity-40">
               {/* cities as dots */}
               {Object.entries(CITIES).map(([name, [x, y]]) => (
-                <circle key={name} cx={x + "%"} cy={y + "%"} r="2.5" fill="#00D084" className="filter drop-shadow-[0_0_6px_rgba(0,208,132,0.8)]">
-                  <animate attributeName="r" values="2;3.5;2" dur="3s" repeatCount="indefinite" />
+                <circle key={name} cx={x} cy={y} r="0.5" fill="#00D084" className="filter drop-shadow-[0_0_6px_rgba(0,208,132,0.8)]">
+                  <animate attributeName="r" values="0.4;0.8;0.4" dur="3s" repeatCount="indefinite" />
                 </circle>
               ))}
             </g>
@@ -93,9 +93,10 @@ export default function LandingPage() {
                 return (
                   <path
                     key={i}
-                    d={`M ${x1}% ${y1}% Q ${midX}% ${midY}% ${x2}% ${y2}%`}
+                    d={`M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`}
                     stroke="url(#arcGrad)"
-                    strokeDasharray="20"
+                    strokeDasharray="2 2"
+                    vectorEffect="non-scaling-stroke"
                     className="opacity-60"
                   >
                     <animate
