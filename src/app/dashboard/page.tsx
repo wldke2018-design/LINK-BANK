@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { getRate } from "@/lib/fx";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Copy,
@@ -106,7 +107,11 @@ export default function DashboardPage() {
     );
   }
 
-  const totalUsd = balances.reduce((acc: number, b: any) => acc + Number(b.balance || 0), 0) / 100;
+  const totalUsd =
+    balances.reduce((acc: number, b: any) => {
+      const rate = b.currency === "USD" ? 1 : getRate(b.currency, "USD");
+      return acc + Number(b.balance || 0) * rate;
+    }, 0) / 100;
 
   const handleCopy = async (text: string, label: string) => {
     await navigator.clipboard.writeText(text);

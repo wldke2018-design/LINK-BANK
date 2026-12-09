@@ -19,8 +19,8 @@ import {
 
 const NAV = [
   { href: "/dashboard", label: "Wallet", icon: LayoutDashboard },
-  { href: "/dashboard/send", label: "Send", icon: Send },
-  { href: "/dashboard/rates", label: "FX Convert", icon: TrendingUp },
+  { href: "/dashboard#send", label: "Send", icon: Send },
+  { href: "/dashboard#rates", label: "FX Convert", icon: TrendingUp },
 ];
 
 export function TopBar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
