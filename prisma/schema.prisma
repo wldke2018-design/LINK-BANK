@@ -23,6 +23,11 @@ model User {
   country_code   String   @default("US")
   linkbank_address String @unique
   kyc_tier       String   @default("TIER_1")
+  kyc_status     String   @default("UNVERIFIED") // UNVERIFIED | PENDING | VERIFIED | REJECTED
+  kyc_data       String   @default("{}")
+  card_status    String   @default("NONE") // NONE | REQUESTED | ACTIVE
+  card_last4     String?
+  role           String   @default("USER") // USER | ADMIN
   mode           String   @default("live") // "sandbox" | "live"
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
@@ -149,6 +154,18 @@ model Session {
 
   @@index([userId])
   @@index([token])
+}
+
+model CryptoAddress {
+  id         String   @id @default(uuid())
+  symbol     String
+  network    String
+  address    String
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([symbol, network])
 }
 
 
